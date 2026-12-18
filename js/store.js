@@ -37,14 +37,15 @@ cheap - дешёвый
 expensive - дорогой
 to wait - ждать`});
 export let S=(()=>{try{return Object.assign(def(),JSON.parse(localStorage.getItem(KEY)))}catch{return def()}})();
-S.cycle.ends=S.cycle.ends||[];S.workout=S.workout||{};
+S.cycle.ends=S.cycle.ends||[];S.workout=S.workout||{};S.wmin=S.wmin||{};S.wxp=S.wxp||{};S.cycle.pdays=S.cycle.pdays||[];S.cycle.off=S.cycle.off||[];
+for(const d in S.workout)if(S.workout[d]==='home'){S.workout[d]='stretch';S.wmin[d]=4;S.wxp[d]=20}
 export const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 export const uid=()=>Math.random().toString(36).slice(2,9);
 export const ds=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 export const today=()=>ds();
 export const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ds(d)};
 export const sph=id=>SPHERES.find(s=>s.id===id)||SPHERES[0];
-export function addXp(amount,sphere,reason){S.xp.push({ts:Date.now(),d:today(),amount:Math.round(amount),sphere,reason});save()}
+export function addXp(amount,sphere,reason,d){S.xp.push({ts:Date.now(),d:d||today(),amount:Math.round(amount),sphere,reason});save()}
 export const earned=()=>S.xp.reduce((a,x)=>a+x.amount,0);
 export const reserved=()=>S.rewards.reduce((a,r)=>a+(r.bought?0:r.saved),0);
 export const spent=()=>S.rewards.reduce((a,r)=>a+(r.bought?r.price:0),0);
