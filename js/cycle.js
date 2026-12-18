@@ -7,7 +7,8 @@ export const PH=[
  {n:'Лютеиновая',e:'🍂',tip:'Энергия плавно падает. Бери дела попроще и рутину, больше сна и белка, меньше кофе. К концу фазы возможен ПМС — планируй щадяще.'}];
 export function phaseOf(date){
  const ps=[...S.cycle.periods].sort().filter(p=>p<=date);if(!ps.length)return null;
- const len=+S.cycle.len||28,day=diff(ps[ps.length-1],date)%len+1,ov=len-14;
- const i=day<=5?0:day<ov-1?1:day<=ov+1?2:3;
+ const st=ps[ps.length-1],len=+S.cycle.len||28,day=diff(st,date)%len+1,ov=len-14;
+ const en=[...(S.cycle.ends||[])].sort().find(x=>x>=st&&diff(st,x)<=10),men=en?Math.min(10,Math.max(2,diff(st,en)+1)):5;
+ const i=day<=men?0:day<ov-1?1:day<=ov+1?2:3;
  return {day,i,...PH[i],late:diff(ps[ps.length-1],date)>=len+7};
 }

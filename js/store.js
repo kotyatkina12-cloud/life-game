@@ -9,7 +9,7 @@ const def=()=>({tasks:[],sessions:[],checkins:{},xp:[],rewards:[
  {id:'r4',name:'Маска и ванна с пеной',price:300,saved:0,bought:false,note:'',img:''},
  {id:'r5',name:'Новая книга',price:600,saved:0,bought:false,note:'',img:''},
  {id:'r3',name:'Мечта (замени на свою)',price:5000,saved:0,bought:false,note:'Добавь картинку и комментарий ✎',img:''}],
- cycle:{periods:[],len:28},restDone:[],water:{},games:[],
+ cycle:{periods:[],ends:[],len:28},workout:{},restDone:[],water:{},games:[],
  habits:[{id:'h1',name:'Зарядка 5 минут',sphere:'health',done:[]},{id:'h2',name:'Убрать одну зону 10 минут',sphere:'home',done:[]},{id:'h3',name:'Прочитать 10 страниц',sphere:'grow',done:[]}],
  words:`apple - яблоко
 house - дом
@@ -37,6 +37,7 @@ cheap - дешёвый
 expensive - дорогой
 to wait - ждать`});
 export let S=(()=>{try{return Object.assign(def(),JSON.parse(localStorage.getItem(KEY)))}catch{return def()}})();
+S.cycle.ends=S.cycle.ends||[];S.workout=S.workout||{};
 export const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 export const uid=()=>Math.random().toString(36).slice(2,9);
 export const ds=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

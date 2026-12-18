@@ -21,8 +21,13 @@ const addForm=(d)=>`<div class="card"><input type="text" id="nt" placeholder="Н
 
 const streak=(done)=>{let n=0,d=done.includes(today())?today():addDays(today(),-1);while(done.includes(d)){n++;d=addDays(d,-1)}return n};
 const TPL=[['Разобрать одну полку','home',15],['Выбросить 5 ненужных вещей','home',10],['Составить список подарков','gifts',15],['Купить один подарок','gifts',30],['Подписать коробки хранения','storage',10],['Сфотографировать вещи для учёта','storage',15],['Прочитать 10 страниц','grow',15],['Прогулка 20 минут','health',20],['Выучить 10 слов','lang',10]];
-function extras(){const w=S.water[today()]||0;
- return `<div class="card"><b>💧 Вода</b> <span class="m">${w} из 8</span><div class="row" style="margin-top:6px">${[...Array(8)].map((_,i)=>`<button class="s ${i<w?'p':''}" data-a="water" data-n="${i+1}">💧</button>`).join('')}</div></div>
+const WK={strong:['🔥','Усиленная',40],walk:['🚶','5000+ шагов',15],home:['🏠','Дома',20]};
+const weekDays=()=>{const d=new Date(),k=(d.getDay()+6)%7;return [...Array(7)].map((_,i)=>addDays(today(),i-k))};
+function extras(){const wd=weekDays(),cnt=wd.filter(d=>S.workout[d]==='strong').length,exempt=wd.some(d=>(phaseOf(d)||{}).i===0),cur=S.workout[today()];
+ return `<div class="card"><b>🏋️ Тренировка</b> <span class="m">${exempt?'неделя месячных: усиленная не обязательна':`усиленных на неделе: ${cnt} из 3`}</span>
+ <div class="row" style="margin-top:8px">${Object.entries(WK).map(([k,v])=>`<button class="${cur===k?'p':''}" data-a="wo" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
+ <div class="m" style="margin-top:6px">${wd.map(d=>S.workout[d]?WK[S.workout[d]][0]:'·').join(' ')} <span>Пн–Вс</span></div>
+ ${!exempt&&!cur&&cnt<3?'<i>Сегодня подходит усиленная — осталось '+(3-cnt)+' на неделе.</i>':''}</div>
  <div class="card"><b>🔁 Привычки</b>${S.habits.map(h=>`<div class="task ${h.done.includes(today())?'done':''}"><input type="checkbox" data-a="habit" data-id="${h.id}" ${h.done.includes(today())?'checked':''}>
  <span style="flex:1">${esc(h.name)} <span class="tag">${sph(h.sphere).e}</span></span><span class="m">${streak(h.done)?'🔥'+streak(h.done):''}</span><button class="s" data-a="hdel" data-id="${h.id}">✕</button></div>`).join('')}
  <div class="row" style="margin-top:8px"><input type="text" id="hn" placeholder="Новая привычка" style="flex:1"><button class="s p" data-a="hadd">+</button></div></div>`}
@@ -94,18 +99,19 @@ function cal(){
  const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
  let h=`<h1>Календарь</h1><div class="row"><button data-a="month" data-n="-1">←</button><b class="grow" style="text-align:center">${first.toLocaleDateString('ru',{month:'long',year:'numeric'})}</b><button data-a="month" data-n="1">→</button></div><div class="card"><div class="cal">`;
  h+=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(off);
- for(let d=1;d<=n;d++){const k=`${calMonth}-${pad(d)}`,p=phaseOf(k),st=S.cycle.periods.includes(k),has=S.tasks.some(t=>t.date===k&&t.done)||S.xp.some(x=>x.d===k);
-  h+=`<div class="${p?'ph'+p.i:''} ${k===today()?'today':''} ${k===selDay?'sel':''}" data-a="pick" data-d="${k}">${d}${st?'<span class="bl">🩸</span>':''}${has?'<span class="dot"></span>':''}</div>`}
+ for(let d=1;d<=n;d++){const k=`${calMonth}-${pad(d)}`,p=phaseOf(k),st=S.cycle.periods.includes(k),en=S.cycle.ends.includes(k),has=S.tasks.some(t=>t.date===k&&t.done)||S.xp.some(x=>x.d===k);
+  h+=`<div class="${p?'ph'+p.i:''} ${k===today()?'today':''} ${k===selDay?'sel':''}" data-a="pick" data-d="${k}">${d}${st?'<span class="bl">🩸</span>':''}${en?'<span class="bl">✔</span>':''}${has?'<span class="dot"></span>':''}</div>`}
  h+=`</div><div class="row" style="margin-top:8px">${PH.map((p,i)=>`<span class="tag ph${i}">${p.e} ${p.n}</span>`).join('')}</div></div>
  <div class="card"><h2>Цикл</h2><div class="row"><span class="grow">Длина цикла, дн.</span><input type="number" id="clen" value="${S.cycle.len}" style="width:80px"></div>
  <div class="row" style="margin-top:8px"><button class="p" data-a="period" data-d="${today()}">Месячные начались сегодня</button></div>
- <p class="m">Начала: ${[...S.cycle.periods].sort().slice(-4).join(', ')||'нет'} ${S.cycle.periods.length?'<button class="s" data-a="undoperiod">убрать последнее</button>':''}</p>
+ <p class="m">Окончания: ${[...S.cycle.ends].sort().slice(-4).join(', ')||'нет'}<br>Начала: ${[...S.cycle.periods].sort().slice(-4).join(', ')||'нет'} ${S.cycle.periods.length?'<button class="s" data-a="undoperiod">убрать последнее</button>':''}</p>
  <i>Прогноз приблизительный и не заменяет совет врача. Данные хранятся только в этом браузере.</i></div>`;
  return h+dayPanel()}
-function dayPanel(){const p=phaseOf(selDay),isP=S.cycle.periods.includes(selDay),xp=S.xp.filter(x=>x.d===selDay).reduce((a,x)=>a+x.amount,0),tt=S.tasks.filter(t=>t.date===selDay);
+function dayPanel(){const p=phaseOf(selDay),isP=S.cycle.periods.includes(selDay),isE=S.cycle.ends.includes(selDay),xp=S.xp.filter(x=>x.d===selDay).reduce((a,x)=>a+x.amount,0),tt=S.tasks.filter(t=>t.date===selDay);
  return `<div class="card"><h2>${new Date(selDay+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'})}</h2>
  ${p?`<div>${p.e} день ${p.day}, ${p.n} фаза</div>`:''}<div class="m">XP за день: ${xp} · задач: ${tt.filter(t=>t.done).length} из ${tt.length}</div>
  <div class="row" style="margin-top:8px"><button class="${isP?'':'p'}" data-a="${isP?'unperiod':'period'}" data-d="${selDay}">${isP?'Убрать отметку «месячные начались»':'🩸 Месячные начались в этот день'}</button>
+ <button class="${isE?'':'p'}" data-a="${isE?'unend':'endp'}" data-d="${selDay}">${isE?'Убрать отметку «закончились»':'✔ Месячные закончились в этот день'}</button>
  <button data-a="topian">Открыть план дня</button></div></div>`}
 
 function more(){
@@ -167,12 +173,14 @@ const A={
  redit:e=>{editR=editR===e.id?null:e.id;render()},
  rsave:e=>{const r=S.rewards.find(x=>x.id===e.id);r.name=$('#en').value.trim()||r.name;r.price=+$('#ep').value||r.price;r.note=$('#eno').value.trim();editR=null;save();render()},
  rimgdel:e=>{S.rewards.find(x=>x.id===e.id).img='';save();render()},
- water:e=>{const n=+e.n,w=S.water[today()]||0;if(n>w){addXp(2*(n-w),'health','Вода')}S.water[today()]=n===w?n-1:n;save();render()},
+ wo:e=>{const old=S.workout[today()];if(old)addXp(-WK[old][2],'health','отмена: тренировка');if(old===e.k)delete S.workout[today()];else{S.workout[today()]=e.k;addXp(WK[e.k][2],'health','Тренировка: '+WK[e.k][1])}save();render()},
  habit:e=>{const h=S.habits.find(x=>x.id===e.id),i=h.done.indexOf(today());if(i<0){h.done.push(today());addXp(10,h.sphere,h.name)}else{h.done.splice(i,1);addXp(-10,h.sphere,'отмена: '+h.name)}save();render()},
  hadd:()=>{const n=$('#hn').value.trim();if(n){S.habits.push({id:uid(),name:n,sphere:'grow',done:[]});save();render()}},
  hdel:e=>{if(confirm('Удалить привычку?')){S.habits=S.habits.filter(h=>h.id!==e.id);save();render()}},
  tpl:e=>{const t=TPL[+e.i];S.tasks.push({id:uid(),title:t[0],sphere:t[1],min:t[2],date:planDay,done:false});save();render()},
- unperiod:e=>{S.cycle.periods=S.cycle.periods.filter(d=>d!==e.d);save();render()},
+ unendp:e=>{if(!S.cycle.ends.includes(e.d))S.cycle.ends.push(e.d);save();render()},
+ unend:e=>{S.cycle.ends=S.cycle.ends.filter(d=>d!==e.d);save();render()},
+ period:e=>{S.cycle.periods=S.cycle.periods.filter(d=>d!==e.d);save();render()},
  topian:()=>{planDay=selDay;go('plan')},
  gstart:()=>{game={run:1,score:0,err:0,left:60,xp:0};nextQ();render();clearInterval(gInt);gInt=setInterval(()=>{game.left--;if(game.left<=0){clearInterval(gInt);game.run=0;game.xp=Math.max(0,game.score*2-game.err);addXp(game.xp,'lang','Языковая минутка');S.games.push({d:today(),score:game.score,err:game.err});if(game.xp)S.sessions.push({d:today(),sphere:'lang',min:1});save();if(tab==='lang')render()}else{const t=$('#gt');if(t){t.textContent=game.left;$('#gb').style.width=game.left/60*100+'%'}}},1000)},
  ans:e=>{if(!game||!game.run)return;if(game.q.opts[+e.i]===game.q.ans)game.score++;else game.err++;nextQ();render()},
@@ -196,3 +204,7 @@ document.addEventListener('change',async e=>{const el=e.target;
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!S.timer)location.reload();had=true})}
+
+document.addEventListener('paste',async e=>{if(tab!=='shop')return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!it)return;
+ e.preventDefault();const img=await shrink(it.getAsFile());
+ if(editR){S.rewards.find(x=>x.id===editR).img=img;save()}else pendImg=img;render()});
