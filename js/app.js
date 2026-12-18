@@ -1,4 +1,5 @@
 import {S,SPHERES,save,uid,today,addDays,sph,addXp,earned,free,reserved,spent,sphereXp,level,levelFloor,ds} from './store.js';
+import {CATS} from './cats.js';
 import {phaseOf,PH} from './cycle.js';
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TABS=[['home','🏡','Главная'],['plan','✅','План'],['timer','⏱','Фокус'],['lang','🗣','Языки'],['shop','🛍','Награды'],['cal','📅','Календарь'],['more','📊','Ещё']];
@@ -46,14 +47,20 @@ function habitsCard(){const t=today(),ok=S.habits.filter(h=>h.done.includes(t)).
  if(showHM){const [y,m]=today().split('-').map(Number),n=new Date(y,m,0).getDate();
   h+=`<div style="margin-top:10px">${S.habits.map(x=>`<div style="margin-top:8px"><span class="m">${esc(x.name)}</span> <button class="s" data-a="hdel" data-id="${x.id}">✕</button><div class="mrow">${[...Array(n)].map((_,i)=>{const k=`${today().slice(0,8)}${pad(i+1)}`;return `<span class="${x.done.includes(k)?'d1':(x.part||[]).includes(k)||(x.skip||[]).includes(k)?'d2':''}" title="${k}"></span>`}).join('')}</div></div>`).join('')}</div>`}
  return h+'</div>'}
-const scene=pct=>`<svg viewBox="0 0 400 110" class="scene"><line x1="0" y1="100" x2="400" y2="100" stroke="#d6d2c6" stroke-width="2" stroke-dasharray="6 8"/>
- <g transform="translate(300 62)"><ellipse cx="45" cy="34" rx="46" ry="12" fill="#b98f6a"/><ellipse cx="45" cy="28" rx="40" ry="10" fill="#d9b48c"/><ellipse cx="45" cy="26" rx="28" ry="6" fill="#c9a07a"/></g>
- <g transform="translate(262 80)"><circle cx="10" cy="10" r="10" fill="#d97b8a"/><path d="M2 6c6 4 12 4 16 0M1 11c7 4 13 4 18 0M5 17c4-2 8-8 10-14" stroke="#b9566a" fill="none" stroke-width="1.3"/><path d="M19 12c10 2 12 6 20 6" stroke="#d97b8a" fill="none" stroke-width="2"/></g>
- <g transform="translate(${6+pct*168} 40)"><g class="catw"><path d="M14 30C-2 28-2 6 8 4" stroke="#17171b" stroke-width="6" fill="none" stroke-linecap="round"/>
- <ellipse cx="40" cy="28" rx="27" ry="12" fill="#17171b"/><circle cx="68" cy="20" r="11" fill="#17171b"/><path d="M60 13L62 2L69 11ZM68 11L74 2L77 14Z" fill="#17171b"/>
- <circle cx="71" cy="19" r="2.2" fill="#e8c547"/><circle cx="77" cy="19" r="2.2" fill="#e8c547"/><circle cx="74" cy="25" r="1.4" fill="#d98a8a"/>
- <g fill="#17171b"><rect x="55" y="34" width="6" height="22" rx="3" transform="rotate(-14 58 36)"/><rect x="47" y="34" width="6" height="22" rx="3" transform="rotate(12 50 36)"/>
- <rect x="22" y="34" width="6" height="22" rx="3" transform="rotate(14 25 36)"/><rect x="14" y="34" width="6" height="22" rx="3" transform="rotate(-12 17 36)"/></g></g></g></svg>`;
+const star=(x,y,r,dl)=>`<g transform="translate(${x} ${y}) scale(${r})"><path class="tw" style="animation-delay:${dl}s" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" fill="#f2b92f"/></g>`;
+const scene=pct=>{
+ const K=.2,G=124,done=pct>=1,bx=290;
+ const st=done?'loaf':pct<.15?'walk':pct<.4?'bow':pct<.65?'reach':pct<.9?'pounce':'sit';
+ const c=CATS[st],w=c.w*K,h=c.h*K,x=6+Math.min(pct,.97)*262;
+ const yarn=(yx)=>`<g transform="translate(${yx} ${G-7})"><circle cx="0" cy="0" r="7" fill="#d97b8a"/><path d="M-6-2c4 3 9 3 12 0M-7 2c5 3 10 3 14 0M-3 6c3-2 6-6 7-10" stroke="#b9566a" fill="none" stroke-width="1.1"/><path d="M7 2c9 3 14 4 20 4" stroke="#d97b8a" fill="none" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ const cat=done?`<g transform="translate(${bx+45-19} ${G-37}) scale(.22)"><path d="${c.d}" fill="#17171b" fill-rule="evenodd"/></g>`
+  :`<g transform="translate(${x} ${G-h})"><g class="${st==='walk'?'catw':''}"><g transform="translate(${w} 0) scale(${-K} ${K})"><path d="${c.d}" fill="#17171b" fill-rule="evenodd"/></g></g></g>`;
+ return `<svg viewBox="0 0 400 134" class="scene"><line x1="0" y1="${G}" x2="400" y2="${G}" stroke="#d6d2c6" stroke-width="2" stroke-dasharray="6 8"/>
+ <defs><radialGradient id="cu" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fbe3dc"/><stop offset="1" stop-color="#e9b3a8"/></radialGradient><linearGradient id="rm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a877"/><stop offset="1" stop-color="#a97545"/></linearGradient></defs>
+ ${star(bx-6,60,1.3,0)}${star(bx+20,46,1,.5)}${star(bx+52,40,1.5,1)}${star(bx+84,52,1,1.5)}${star(bx+98,78,1.2,.8)}${star(bx-14,92,.9,1.2)}${star(bx+70,70,.8,.3)}${star(bx+38,62,.7,1.7)}
+ <g transform="translate(${bx} 84)"><ellipse cx="45" cy="42" rx="52" ry="7" fill="#000" opacity=".12"/><ellipse cx="45" cy="24" rx="45" ry="15" fill="#9a6a3f"/><ellipse cx="45" cy="26" rx="38" ry="11" fill="url(#cu)"/><ellipse cx="20" cy="24" rx="12" ry="6" fill="#fff4ec"/></g>
+ ${yarn(done?bx-20:x+w+10)}${cat}
+ <g transform="translate(${bx} 84)"><path d="M0 25Q3 44 45 44Q87 44 90 25Q84 36 45 36Q6 36 0 25Z" fill="url(#rm)"/><path d="M6 33Q45 44 84 33" stroke="#8a5b34" stroke-width="1" fill="none" stroke-dasharray="3 3"/><path d="M0 25Q10 36 45 36Q80 36 90 25" stroke="#e8c79c" stroke-width="2" fill="none"/></g></svg>`};
 function home(){
  const p=phase(),c=ci(),tt=S.tasks.filter(t=>t.date===today()),top=tt.filter(t=>!t.done).slice(0,3),dn=doneToday();
  const pct=tt.length?dn/tt.length:0,pet=scene(pct);

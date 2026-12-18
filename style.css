@@ -41,7 +41,7 @@ button:disabled{opacity:.5}
  .rg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
  .cal div{padding:14px 0;font-size:16px}
 }
-.scene{width:100%;height:auto;display:block}.catw{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2px)}}
+.scene{width:100%;height:auto;display:block}.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.2s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.25;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}}.catw{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2px)}}
 .imgbox{height:150px;overflow:hidden;border-radius:10px;margin-bottom:8px;background:#eef2ec}.imgbox img{width:100%;height:100%;object-fit:cover;margin:0!important;border-radius:0!important}
 .rw .imgbox img{height:100%}.sl{width:100%;display:grid;gap:4px}.sl label{display:flex;gap:6px;align-items:center}.sl input{flex:1;padding:0}
 .hb .hico{width:34px;height:34px;border-radius:10px;background:#f6dddd;display:flex;align-items:center;justify-content:center}
