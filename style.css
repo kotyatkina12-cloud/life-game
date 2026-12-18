@@ -1,0 +1,24 @@
+:root{--bg:#f4f1ea;--card:#fff;--g:#6b8f71;--gd:#44624a;--t:#2b2b2b;--m:#8a8a80;--ac:#d9a441;--r:#c76b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.4 Georgia,serif;padding-bottom:76px}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2{font-weight:normal;margin:.2em 0}h1{font-size:26px}h2{font-size:20px;margin-top:20px}
+i,.m{color:var(--m)}.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0001}
+button,select,input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #d6d2c6;background:#fff}
+button{cursor:pointer}button.p{background:var(--g);color:#fff;border-color:var(--g)}button.s{padding:4px 9px;font-size:14px}
+input,select{max-width:100%}input[type=text],input[type=number]{width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1}
+.bar{height:10px;background:#e8e4d8;border-radius:6px;overflow:hidden}.bar>div{height:100%;background:var(--g)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e0dccf}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:12px;padding:8px 2px;color:var(--m)}
+nav button.on{color:var(--gd);font-weight:bold}nav b{display:block;font-size:20px;font-weight:normal}
+.pet{font-size:44px;text-align:center}.big{font-size:32px}
+.sc{display:flex;gap:6px}.sc button{flex:1;padding:8px 0}.sc button.on{background:var(--g);color:#fff}
+.task{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f0ede4}
+.task.done span{text-decoration:line-through;color:var(--m)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal div{padding:6px 0;border-radius:8px;font-size:14px;position:relative}
+.cal .today{outline:2px solid var(--g)}.cal .h{color:var(--m);font-size:12px}
+.ph0{background:#f3d3d3}.ph1{background:#dcebd9}.ph2{background:#f6e6b8}.ph3{background:#e3dcef}
+.dot{position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2px;background:var(--gd);border-radius:50%}
+.tag{font-size:12px;background:#eef2ec;border-radius:8px;padding:2px 7px}
+.timer{font-size:48px;text-align:center;font-variant-numeric:tabular-nums}
