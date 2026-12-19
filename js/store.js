@@ -37,7 +37,7 @@ cheap - дешёвый
 expensive - дорогой
 to wait - ждать`});
 export let S=(()=>{try{return Object.assign(def(),JSON.parse(localStorage.getItem(KEY)))}catch{return def()}})();
-S.cycle.ends=S.cycle.ends||[];S.workout=S.workout||{};S.wmin=S.wmin||{};S.wxp=S.wxp||{};S.cycle.pdays=S.cycle.pdays||[];S.cycle.off=S.cycle.off||[];
+S.cycle.ends=S.cycle.ends||[];S.workout=S.workout||{};S.wmin=S.wmin||{};S.wxp=S.wxp||{};S.cycle.pdays=S.cycle.pdays||[];S.cycle.off=S.cycle.off||[];S.cycle.log=S.cycle.log||{};S.events=S.events||[];
 for(const d in S.workout)if(S.workout[d]==='home'){S.workout[d]='stretch';S.wmin[d]=4;S.wxp[d]=20}
 export const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 export const uid=()=>Math.random().toString(36).slice(2,9);
