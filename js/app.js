@@ -65,6 +65,17 @@ const weekCard=()=>{const t=today();let r='';for(let i=0;i<7;i++){const k=addDay
   const nm=i===0?'Сегодня':i===1?'Завтра':new Date(k+'T12:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'short'});
   r+=`<div style="margin-top:8px"><b>${nm}</b>${l.map(x=>`<div class="row" style="margin-top:3px"><span class="tag">${x.time||'весь день'}</span><span class="grow">${esc(x.title)}</span><button class="s" data-a="evdel" data-id="${x.id}">✕</button></div>`).join('')}</div>`}
  return `<div class="card"><h2>Планы на неделю</h2>${r||'<span class="m">Пока ничего не запланировано. Нажми на день в календаре и добавь дело.</span>'}<div class="row" style="margin-top:8px"><button class="s" data-a="gocal">Открыть календарь</button></div></div>`};
+const poolList=()=>S.pool.split('\n').map(x=>x.trim()).filter(Boolean);
+const PHR=[[/убр|помы|разобр|выбро|порядок|шкаф|полк|пыл|стир|глад|уборк|хранен|короб/i,['Один ящик, одна полка — и уже видно разницу. Порядок вокруг — порядок в голове.','Ты не убираешь всё сразу, ты убираешь один кусочек. Поставь таймер на 10 минут.','Через час ты будешь рада, что начала. Сейчас достаточно взять первую вещь.']],
+ [/подар|купи|упак|открыт|ёлк|елк|рождеств|праздн/i,['Подарок — это внимание к человеку. Сделай один шаг, и список станет короче.','Рождество любит подготовленных. Одно действие сейчас — и спокойный декабрь.']],
+ [/чит|учи|англ|курс|слов|язык|стат|книг/i,['Десять минут каждый день бьют пять часов раз в месяц. Открой и начни.','Ты становишься умнее, пока другие откладывают. Всего один абзац.']],
+ [/трен|растяж|зарядк|йог|ходьб|прогул|шаг|спорт/i,['Тело скажет спасибо. Надень удобное — остальное по ходу.','Не нужно идеально, нужно начать. Первые 3 минуты самые трудные.']],
+ [/позвон|напиш|ответ|встреч|письм|сообщ/i,['Звонок, который страшно сделать, обычно занимает 3 минуты. Набирай.','Сделаешь сейчас — и этот груз упадёт с плеч.']]];
+const GEN=['Самое трудное — начать. Дай этому всего 5 минут.','Не обязательно хорошо, достаточно начать. Дальше пойдёт.','Каждая сделанная вещь — это XP и маленькая победа. Вперёд!','Ты уже выбрала, судьба решила — просто делай первый шаг.','Пять минут — и ты в игре. Остановиться всегда успеешь.'];
+const phrase=t=>{const m=PHR.find(x=>x[0].test(t)),l=m&&Math.random()<.8?m[1]:GEN;return l[Math.floor(Math.random()*l.length)]};
+const gasCard=()=>{const g=S.gas,n=poolList().length;
+ return `<div class="card"><h2>⚡ Газ!</h2>${g?`<div class="big" style="font-size:22px">${esc(g.title)}</div><p><i>${esc(g.phrase)}</i></p><div class="row"><button class="p" data-a="gasgo">▶ Начать сейчас</button><button data-a="gas">🎲 Другая</button><button class="s" data-a="gasno">✕</button></div>`
+  :`<p class="m">${n?'В списке задач: '+n+'. Нажми — выпадет случайная.':'Сначала впиши список задач (вкладка «План», внизу).'}</p><button class="p" data-a="gas" ${n?'':'disabled'}>ГАЗ!</button>`}</div>`};
 function home(){
  const p=phase(),c=ci(),tt=S.tasks.filter(t=>t.date===today()),top=tt.filter(t=>!t.done).slice(0,3),dn=doneToday();
  const pct=tt.length?dn/tt.length:0,pet=scene(pct);
@@ -77,9 +88,9 @@ function home(){
   h+=`<div class="card ph${p.i}"><div class="row" style="gap:14px;flex-wrap:nowrap"><div class="ring" style="--p:${Math.min(100,p.day/(+S.cycle.len||28)*100)}%"><div><b>${p.day}</b><span>день цикла</span></div></div>
   <div class="grow"><b>${p.e} ${p.n} фаза</b><div>${late?`Задержка ${late} дн.`:p.i===0?`Месячные, день ${p.day}`:`Месячные через ${f.toNext} дн.`}</div>
   <div class="m">${p.fert?'💧 Окно зачатия':f.toOv>=0&&p.i<2?'Овуляция через '+f.toOv+' дн.':''} · вероятность зачатия: ${chance}</div></div></div><div style="margin-top:8px">${p.tip}</div>
-  <div class="row" style="margin-top:8px"><button class="s" data-a="gocal">Отметить самочувствие в календаре</button></div></div>`}
- else h+=`<div class="card">🌙 Хочешь учитывать цикл? Отметь начало месячных в «Календаре».</div>`;
- h+=`<div class="card desk">${calHead()}${calGrid(1)}${evPanel()}</div>${weekCard()}`;
+</div>`}
+ else if(!S.nocycle)h+=`<div class="card">🌙 Хочешь учитывать цикл? Отметь начало месячных в «Календаре».</div>`;
+ h+=`<div class="card desk">${calHead()}${calGrid(1)}${evPanel()}</div>${gasCard()}${weekCard()}`;
  h+=`<div class="card"><h2>01 Старт дня</h2>Энергия${sc('energy')}<div style="height:8px"></div>Настроение${sc('mood')}
  <div style="height:8px"></div><input type="text" id="main" placeholder="Одна главная вещь сегодня" value="${esc(c.main||'')}">
  ${c.energy&&c.energy<=2&&p?'<i>Низкая энергия — не повод ругать себя'+(p.gentle?': у тебя '+p.n.toLowerCase()+' фаза.':'.')+'</i>':''}</div>`;
@@ -95,7 +106,7 @@ function plan(){
  let h=`<h1>План дня</h1><div class="row"><button data-a="day" data-n="-1">←</button><b class="grow" style="text-align:center">${planDay===today()?'Сегодня':planDay} <i>${planDay}</i></b><button data-a="day" data-n="1">→</button></div>`;
  for(const s of SPHERES){const l=t.filter(x=>x.sphere===s.id);if(!l.length)continue;
   h+=`<div class="card"><b>${s.e} ${s.name}</b> <span class="m">${l.filter(x=>x.done).length} из ${l.length}</span>${l.map(taskRow).join('')}</div>`}
- return h+addForm(planDay)+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
+ return h+addForm(planDay)+`<div class="card"><b>Список задач для «Газ!»</b><div class="m">По одной задаче на строку. Кнопка «Газ!» на главной выберет случайную.</div><textarea id="pool" rows="7" placeholder="Разобрать ящик с документами\nВыбрать подарок для мамы">${esc(S.pool)}</textarea><div class="row" style="margin-top:6px"><span class="grow">Сфера для этих задач</span><select id="gsph">${SPHERES.map(x=>`<option value="${x.id}" ${S.gsph===x.id?'selected':''}>${x.e} ${x.name}</option>`).join('')}</select></div></div>`+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
 
 let timerInt;
 function timer(){
@@ -136,37 +147,33 @@ function shop(){
  <textarea id="rno" placeholder="Комментарий (необязательно)"></textarea><div class="row" style="margin-top:8px"><input type="number" id="rp" placeholder="Цена в XP" style="width:130px">
  <label class="s fl">📷 ${pendImg?'✔ фото выбрано':'Картинка'}<input type="file" accept="image/*" data-a="nimg" hidden></label><button class="p" data-a="radd">+ Добавить</button></div></div>`}
 
-const isPD=k=>S.cycle.pdays.includes(k)||((phaseOf(k)||{}).i===0&&!S.cycle.off.includes(k));
+const isPD=k=>!S.nocycle&&S.cycle.pdays.includes(k)||((phaseOf(k)||{}).i===0&&!S.cycle.off.includes(k));
 const evOf=k=>S.events.filter(e=>e.date===k).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const calHead=()=>{const [y,m]=calMonth.split('-').map(Number);return `<div class="row"><button data-a="month" data-n="-1">←</button><b class="grow" style="text-align:center">${new Date(y,m-1,1).toLocaleDateString('ru',{month:'long',year:'numeric'})}</b><button data-a="month" data-n="1">→</button></div>`};
 const calGrid=(mini)=>{const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
  let h=`<div class="cal${mini?' mini':''}">`+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(off);
  for(let d=1;d<=n;d++){const k=`${calMonth}-${pad(d)}`,p=phaseOf(k),st=isPD(k),en=S.cycle.ends.includes(k),has=S.tasks.some(t=>t.date===k&&t.done)||S.xp.some(x=>x.d===k),ev=evOf(k).length;
   h+=`<div class="${p?'ph'+p.i:''} ${p&&p.fert?'fw':''} ${k===today()?'today':''} ${k===selDay?'sel':''}" data-a="pick" data-d="${k}">${d}${st?'<span class="bl">🩸</span>':''}${en?'<span class="bl">✔</span>':''}${ev?'<span class="evd"></span>':''}${has?'<span class="dot"></span>':''}</div>`}
- return h+`</div><div class="row" style="margin-top:8px">${PH.map((p,i)=>`<span class="tag ph${i}">${p.e} ${p.n}</span>`).join('')}<span class="tag fwt">💧 Окно зачатия</span><span class="tag"><span class="evd" style="position:static;display:inline-block"></span> план</span></div>`};
+ return h+`</div>${S.nocycle?'':`<div class="row" style="margin-top:8px">${PH.map((p,i)=>`<span class="tag ph${i}">${p.e} ${p.n}</span>`).join('')}<span class="tag fwt">💧 Окно зачатия</span></div>`}<div class="row" style="margin-top:6px"><span class="tag"><span class="evd" style="position:static;display:inline-block"></span> план</span></div>`};
 const evPanel=()=>{const l=evOf(selDay);return `<div style="margin-top:12px"><b>Планы на этот день</b>${l.map(x=>`<div class="row" style="margin-top:4px"><span class="tag">${x.time||'весь день'}</span><span class="grow">${esc(x.title)}</span><button class="s" data-a="evdel" data-id="${x.id}">✕</button></div>`).join('')||' <span class="m">пока нет</span>'}
  <div class="row" style="margin-top:6px"><input type="text" id="evt" placeholder="Например: маникюр" style="flex:1;min-width:120px"><input type="time" id="evtime" style="width:110px"><button class="p s" data-a="evadd">+</button></div></div>`};
-const LG={sym:['Спазмы','Головная боль','Вздутие','Усталость','Тошнота','Боль в груди','Акне','Тяга к сладкому','Бессонница'],mood:['Спокойно','Радостно','Раздражение','Тревога','Грусть','Перепады']};
-const lgPanel=()=>{const l=S.cycle.log[selDay]||{},chip=(t,v)=>`<button class="s ${(l[t]||[]).includes(v)?'p':''}" data-a="lg" data-t="${t}" data-v="${v}">${v}</button>`;
- return `<div style="margin-top:12px"><b>Как ты себя чувствуешь</b><div class="m" style="margin-top:4px">Выделения</div><div class="row">${[['1','Скудные'],['2','Средние'],['3','Обильные']].map(([v,n])=>`<button class="s ${l.flow==v?'p':''}" data-a="lg" data-t="flow" data-v="${v}">${n}</button>`).join('')}</div>
- <div class="m" style="margin-top:6px">Симптомы</div><div class="row">${LG.sym.map(v=>chip('sym',v)).join('')}</div><div class="m" style="margin-top:6px">Настроение</div><div class="row">${LG.mood.map(v=>chip('mood',v)).join('')}</div></div>`};
 function cal(){
  let h=`<h1>Календарь</h1>${calHead()}<div class="card">${calGrid(0)}</div>`;
- const f=forecast(),cs=cstats(),syc={};Object.values(S.cycle.log).forEach(l=>(l.sym||[]).forEach(x=>syc[x]=(syc[x]||0)+1));const top=Object.entries(syc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+' ('+x[1]+')').join(', ');
+ const f=forecast(),cs=cstats();
 
- h+=`<div class="card"><h2>Цикл</h2><div class="row"><span class="grow">Длина цикла, дн.</span><input type="number" id="clen" value="${S.cycle.len}" style="width:80px"></div>
+ if(!S.nocycle)h+=`<div class="card"><h2>Цикл</h2><div class="row"><span class="grow">Длина цикла, дн.</span><input type="number" id="clen" value="${S.cycle.len}" style="width:80px"></div>
  <div class="row" style="margin-top:8px"><button class="p" data-a="period" data-d="${today()}">Месячные начались сегодня</button></div>
  <p class="m">Окончания: ${[...S.cycle.ends].sort().slice(-4).join(', ')||'нет'}<br>Начала: ${[...S.cycle.periods].sort().slice(-4).join(', ')||'нет'} ${S.cycle.periods.length?'<button class="s" data-a="undoperiod">убрать последнее</button>':''}</p>
- ${f?`<p class="m">Следующие месячные ≈ ${f.next}; овуляция ≈ ${f.ov}.</p>`:''}<p class="m">Средний цикл по твоим отметкам: ${cs.n?cs.avg+' дн.':'пока мало данных'}${cs.men?'; месячные ≈ '+cs.men+' дн.':''} ${cs.n&&cs.avg!==+S.cycle.len?'<button class="s" data-a="uselen" data-v="'+cs.avg+'">взять как длину цикла</button>':''}${top?'<br>Частые симптомы: '+top:''}</p><i>Прогноз приблизительный и не заменяет совет врача. Данные хранятся только в этом браузере.</i></div>`;
+ ${f?`<p class="m">Следующие месячные ≈ ${f.next}; овуляция ≈ ${f.ov}.</p>`:''}<p class="m">Средний цикл по твоим отметкам: ${cs.n?cs.avg+' дн.':'пока мало данных'}${cs.men?'; месячные ≈ '+cs.men+' дн.':''} ${cs.n&&cs.avg!==+S.cycle.len?'<button class="s" data-a="uselen" data-v="'+cs.avg+'">взять как длину цикла</button>':''}</p><i>Прогноз приблизительный и не заменяет совет врача. Данные хранятся только в этом браузере.</i></div>`;
  return h+dayPanel()}
 function dayPanel(){const p=phaseOf(selDay),isP=S.cycle.periods.includes(selDay),isE=S.cycle.ends.includes(selDay),pd=isPD(selDay),xp=S.xp.filter(x=>x.d===selDay).reduce((a,x)=>a+x.amount,0),tt=S.tasks.filter(t=>t.date===selDay),cur=S.workout[selDay],fut=selDay>today();
  return `<div class="card"><h2>${new Date(selDay+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'})}</h2>
- ${p?`<div>${p.e} день ${p.day}, ${p.n} фаза</div>`:''}<div class="m">XP за день: ${xp} · задач: ${tt.filter(t=>t.done).length} из ${tt.length}</div>
- <div style="margin-top:10px"><b>Месячные</b></div><div class="row" style="margin-top:6px">
+ ${p&&!S.nocycle?`<div>${p.e} день ${p.day}, ${p.n} фаза</div>`:''}<div class="m">XP за день: ${xp} · задач: ${tt.filter(t=>t.done).length} из ${tt.length}</div>
+ ${S.nocycle?'':` <div style="margin-top:10px"><b>Месячные</b></div><div class="row" style="margin-top:6px">
  <button class="${pd?'p':''}" data-a="pday" data-d="${selDay}">🩸 ${pd?'Показаны в этот день (скрыть)':'Не показаны (показать)'}</button>
  <button class="${isP?'':'p'}" data-a="${isP?'unperiod':'period'}" data-d="${selDay}">${isP?'Убрать «начались»':'Начались в этот день'}</button>
- <button class="${isE?'':'p'}" data-a="${isE?'unend':'endp'}" data-d="${selDay}">${isE?'Убрать «закончились»':'✔ Закончились в этот день'}</button></div>
- ${evPanel()}${lgPanel()}
+ <button class="${isE?'':'p'}" data-a="${isE?'unend':'endp'}" data-d="${selDay}">${isE?'Убрать «закончились»':'✔ Закончились в этот день'}</button></div>`}
+ ${evPanel()}
  <div style="margin-top:12px"><b>Тренировка в этот день</b> ${cur?`<span class="m">записано: ${WK[cur][1]}${S.wmin[selDay]?' '+S.wmin[selDay]+' мин':''}</span>`:''}</div>
  ${fut?'<i>День ещё не наступил.</i>':`<div class="row" style="margin-top:6px">${woBtns(selDay,'smin2')}</div>`}
  <div class="row" style="margin-top:10px"><button data-a="topian">Открыть план дня</button></div></div>`}
@@ -184,7 +191,7 @@ function more(){
  h+=`</div><h2>Уровни сфер</h2>`;
  for(const s of SPHERES){const x=sphereXp(s.id),l=level(x),lo=levelFloor(l),hi=levelFloor(l+1);
   h+=`<div class="card"><div class="row"><b class="grow">${s.e} ${s.name}</b>ур. ${l}</div><div class="bar"><div style="width:${(x-lo)/(hi-lo)*100}%"></div></div><span class="m">${x} XP · до след. ${hi-x}</span></div>`}
- return h+`<div class="card"><h2>Данные</h2><div class="row"><button data-a="export">Экспорт JSON</button><button data-a="import">Импорт</button></div></div><div class="card"><h2>Приложение</h2><button data-a="upd">🔄 Проверить обновление</button></div>`}
+ return h+`<div class="card"><h2>Данные</h2><div class="row"><button data-a="export">Экспорт JSON</button><button data-a="import">Импорт</button></div></div><div class="card"><h2>Женский цикл</h2><div class="m">Месячные, фазы, прогноз и связанные советы.</div><button data-a="cytoggle" style="margin-top:6px">${S.nocycle?'Включить функции цикла':'Отключить все функции цикла'}</button></div><div class="card"><h2>Приложение</h2><button data-a="upd">🔄 Проверить обновление</button></div>`}
 
 const OWN=()=>S.words.split('\n').map(l=>l.split(/\s+[-–—;]\s+|\t/)).filter(a=>a.length>=2&&a[0].trim()&&a[1].trim()).map(a=>[a[0].trim(),a[1].trim()]);
 function nextQ(){const w=OWN(),a=w[Math.floor(Math.random()*w.length)],rev=Math.random()<.5,ans=a[rev?0:1];
@@ -257,9 +264,12 @@ const A={
  unend:e=>{S.cycle.ends=S.cycle.ends.filter(d=>d!==e.d);save();render()},
  unperiod:e=>{S.cycle.periods=S.cycle.periods.filter(d=>d!==e.d);save();render()},
  gocal:()=>go('cal'),
+ gas:()=>{const l=poolList();if(!l.length)return;let t;do t=l[Math.floor(Math.random()*l.length)];while(l.length>1&&S.gas&&t===S.gas.title);S.gas={title:t,phrase:phrase(t)};save();render()},
+ gasno:()=>{S.gas=null;save();render()},
+ gasgo:()=>{const g=S.gas;if(!g)return;if(S.timer){go('timer');return}const id=uid();S.tasks.push({id,title:g.title,sphere:S.gsph,min:15,date:today(),done:false});const l=poolList(),i=l.indexOf(g.title);if(i>=0){l.splice(i,1);S.pool=l.join('\n')}S.gas=null;S.timer={start:Date.now(),sphere:S.gsph,taskId:id,title:g.title};save();go('timer')},
+ cytoggle:()=>{S.nocycle=!S.nocycle;save();render()},
  evadd:()=>{const t=($('#evt')||{}).value.trim();if(!t)return;S.events.push({id:uid(),date:selDay,time:($('#evtime')||{}).value||'',title:t});save();render()},
  evdel:e=>{S.events=S.events.filter(x=>x.id!==e.id);save();render()},
- lg:e=>{const l=S.cycle.log[selDay]=S.cycle.log[selDay]||{};if(e.t==='flow')l.flow=l.flow==e.v?0:+e.v;else{const a=l[e.t]=l[e.t]||[];l[e.t]=a.includes(e.v)?a.filter(x=>x!==e.v):[...a,e.v]}save();render()},
  uselen:e=>{S.cycle.len=+e.v;save();render()},
  topian:()=>{planDay=selDay;go('plan')},
  gstart:()=>{game={run:1,score:0,err:0,left:60,xp:0};nextQ();render();clearInterval(gInt);gInt=setInterval(()=>{game.left--;if(game.left<=0){clearInterval(gInt);game.run=0;game.xp=Math.max(0,game.score*2-game.err);addXp(game.xp,'lang','Языковая минутка');S.games.push({d:today(),score:game.score,err:game.err});if(game.xp)S.sessions.push({d:today(),sphere:'lang',min:1});save();if(tab==='lang')render()}else{const t=$('#gt');if(t){t.textContent=game.left;$('#gb').style.width=game.left/60*100+'%'}}},1000)},
@@ -280,6 +290,7 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.id==='words'){S.words=el.value;save()}if(el.dataset.a==='done')A.done(el.dataset);
  
  if(el.id==='main'){S.checkins[today()]={...ci(),main:el.value};save()}
+ if(el.id==='pool'){S.pool=el.value;save()}if(el.id==='gsph'){S.gsph=el.value;save()}
  if(el.id==='clen'){S.cycle.len=+el.value||28;save()}});
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
