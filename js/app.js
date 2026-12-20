@@ -1,9 +1,10 @@
+import {parse,recognizer} from './voice.js';
 import {S,SPHERES,save,uid,today,addDays,sph,addXp,earned,free,reserved,spent,sphereXp,level,levelFloor,ds} from './store.js';
 import {CATS} from './cats.js';
 import {phaseOf,PH,cstats,forecast} from './cycle.js';
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TABS=[['home','🏡','Главная'],['plan','✅','План'],['timer','⏱','Фокус'],['lang','🗣','Языки'],['shop','🛍','Награды'],['cal','📅','Календарь'],['more','📊','Ещё']];
-let tab='home',selDay=today(),editR=null,pendImg='',game=null,gInt,planDay=today(),calMonth=today().slice(0,7);
+let vtext='',vdraft=null,vrec=null,vmsg='',tab='home',selDay=today(),editR=null,pendImg='',game=null,gInt,planDay=today(),calMonth=today().slice(0,7);
 const opts=(sel)=>SPHERES.map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${s.e} ${s.name}</option>`).join('');
 const phase=()=>phaseOf(today());
 const gentle=()=>{const p=phase();return p&&p.gentle};
@@ -101,12 +102,18 @@ function home(){
  <div class="task"><span style="flex:1">🌙 15 минут с закрытыми глазами ${rest?'✔':''}</span>${rest?'':'<button class="s p" data-a="startrest">▶ Начать</button>'}</div></div></div>`;
  return h}
 
+const voiceCard=()=>{const ok=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ let h=`<div class="card"><b>🎙 Надиктовать задачи</b><div class="m">Расскажи списком, что нужно сделать: приложение разложит задачи по сферам и прикинет время. Можно сказать «завтра», «во вторник», «на 20 минут».</div>`;
+ h+=ok?`<button class="p" data-a="vrec" style="margin-top:8px">${vrec?'⏹ Остановить запись':'🎙 Начать запись'}</button>`:'<div class="m">Запись голоса в этом браузере не поддерживается (нужен Chrome). Можно нажать 🎤 на клавиатуре телефона и надиктовать в поле ниже.</div>';
+ h+=`<textarea id="vtext" rows="5" placeholder="Здесь появится текст. Его можно поправить." style="margin-top:8px">${esc(vtext)}</textarea>${vmsg?`<div class="m">${esc(vmsg)}</div>`:''}<button class="s" data-a="vparse" style="margin-top:6px">✨ Разобрать на задачи</button>`;
+ if(vdraft){h+=vdraft.length?`<div style="margin-top:10px"><b>Получилось ${vdraft.length}:</b>`+vdraft.map((d,i)=>`<div class="task" style="flex-wrap:wrap"><span style="flex:1 1 100%">${esc(d.title)}${d.date?` <i class="m">${d.date}</i>`:''}</span><select data-vi="${i}" data-k="sphere">${opts(d.sphere)}</select><select data-vi="${i}" data-k="min">${[5,10,15,20,30,45,60,90,120,180].map(m=>`<option value="${m}" ${m===d.min?'selected':''}>${m} мин</option>`).join('')}</select>${d.est?'<span class="m" title="время прикинуто">~</span>':''}<button class="s" data-a="vdel" data-i="${i}">✕</button></div>`).join('')+`<button class="p" data-a="vadd" style="margin-top:8px">Добавить всё в план</button><div class="m">Если дня не названо — задачи попадут на выбранный день (${planDay===today()?'сегодня':planDay}). «~» — время прикинуто приложением.</div></div>`:'<div class="m" style="margin-top:8px">Задач не нашла — попробуй короче, по одной на фразу.</div>'}
+ return h+'</div>'};
 function plan(){
  const t=S.tasks.filter(x=>x.date===planDay);
  let h=`<h1>План дня</h1><div class="row"><button data-a="day" data-n="-1">←</button><b class="grow" style="text-align:center">${planDay===today()?'Сегодня':planDay} <i>${planDay}</i></b><button data-a="day" data-n="1">→</button></div>`;
  for(const s of SPHERES){const l=t.filter(x=>x.sphere===s.id);if(!l.length)continue;
   h+=`<div class="card"><b>${s.e} ${s.name}</b> <span class="m">${l.filter(x=>x.done).length} из ${l.length}</span>${l.map(taskRow).join('')}</div>`}
- return h+addForm(planDay)+`<div class="card"><b>Список задач для «Газ!»</b><div class="m">По одной задаче на строку. Кнопка «Газ!» на главной выберет случайную.</div><textarea id="pool" rows="7" placeholder="Разобрать ящик с документами\nВыбрать подарок для мамы">${esc(S.pool)}</textarea><div class="row" style="margin-top:6px"><span class="grow">Сфера для этих задач</span><select id="gsph">${SPHERES.map(x=>`<option value="${x.id}" ${S.gsph===x.id?'selected':''}>${x.e} ${x.name}</option>`).join('')}</select></div></div>`+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
+ return h+voiceCard()+addForm(planDay)+`<div class="card"><b>Список задач для «Газ!»</b><div class="m">По одной задаче на строку. Кнопка «Газ!» на главной выберет случайную.</div><textarea id="pool" rows="7" placeholder="Разобрать ящик с документами\nВыбрать подарок для мамы">${esc(S.pool)}</textarea><div class="row" style="margin-top:6px"><span class="grow">Сфера для этих задач</span><select id="gsph">${SPHERES.map(x=>`<option value="${x.id}" ${S.gsph===x.id?'selected':''}>${x.e} ${x.name}</option>`).join('')}</select></div></div>`+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
 
 let timerInt;
 function timer(){
@@ -264,6 +271,10 @@ const A={
  unend:e=>{S.cycle.ends=S.cycle.ends.filter(d=>d!==e.d);save();render()},
  unperiod:e=>{S.cycle.periods=S.cycle.periods.filter(d=>d!==e.d);save();render()},
  gocal:()=>go('cal'),
+ vrec:()=>{if(vrec){vrec.stop();return}vmsg='';vrec=recognizer((f,i)=>{vtext=(f+i).trim();const t=$('#vtext');if(t)t.value=vtext},(err)=>{vrec=null;if(err)vmsg='Нет доступа к микрофону — разреши его в настройках браузера.';render()});if(!vrec){vmsg='Запись не поддерживается.';render();return}try{vrec.start()}catch(_){vrec=null;return}render()},
+ vparse:()=>{const t=$('#vtext');if(t)vtext=t.value;vdraft=parse(vtext);render()},
+ vdel:e=>{vdraft.splice(+e.i,1);render()},
+ vadd:()=>{for(const d of vdraft)S.tasks.push({id:uid(),title:d.title,sphere:d.sphere,min:d.min,date:d.date||planDay,done:false});vdraft=null;vtext='';save();render()},
  gas:()=>{const l=poolList();if(!l.length)return;let t;do t=l[Math.floor(Math.random()*l.length)];while(l.length>1&&S.gas&&t===S.gas.title);S.gas={title:t,phrase:phrase(t)};save();render()},
  gasno:()=>{S.gas=null;save();render()},
  gasgo:()=>{const g=S.gas;if(!g)return;if(S.timer){go('timer');return}const id=uid();S.tasks.push({id,title:g.title,sphere:S.gsph,min:15,date:today(),done:false});const l=poolList(),i=l.indexOf(g.title);if(i>=0){l.splice(i,1);S.pool=l.join('\n')}S.gas=null;S.timer={start:Date.now(),sphere:S.gsph,taskId:id,title:g.title};save();go('timer')},
@@ -285,6 +296,8 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&el.type!=='checkbox'&&el.type!=='file'&&!el.closest('label'))A[el.dataset.a](el.dataset)});
 const shrink=f=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,520/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=URL.createObjectURL(f)});
 document.addEventListener('change',async e=>{const el=e.target;
+ if(el.dataset&&el.dataset.vi!==undefined){vdraft[+el.dataset.vi][el.dataset.k]=el.dataset.k==='min'?+el.value:el.value;return}
+ if(el.id==='vtext'){vtext=el.value;return}
  if(el.dataset.a==='nimg'&&el.files[0]){pendImg=await shrink(el.files[0]);render()}
  if(el.dataset.a==='eimg'&&el.files[0]){S.rewards.find(x=>x.id===el.dataset.id).img=await shrink(el.files[0]);save();render()}
  if(el.id==='words'){S.words=el.value;save()}if(el.dataset.a==='done')A.done(el.dataset);
