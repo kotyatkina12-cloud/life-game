@@ -28,11 +28,17 @@ const weekDays=()=>{const d=new Date(),k=(d.getDay()+6)%7;return [...Array(7)].m
 const woBtns=(d,inp)=>{const cur=S.workout[d];return Object.entries(WK).map(([k,v])=>k==='stretch'
  ?`<span class="row" style="gap:4px"><input type="number" id="${inp}" value="${S.wmin[d]||10}" min="1" style="width:64px"><span class="m">мин</span><button class="${cur===k?'p':''}" data-a="wo" data-k="${k}" data-d="${d}" data-in="${inp}">${v[0]} ${v[1]} · 5 XP/мин</button></span>`
  :`<button class="${cur===k?'p':''}" data-a="wo" data-k="${k}" data-d="${d}">${v[0]} ${v[1]}</button>`).join('')};
-function extras(){const wd=weekDays(),cnt=wd.filter(d=>S.workout[d]==='strong').length,exempt=wd.some(d=>(phaseOf(d)||{}).i===0),cur=S.workout[today()];
- return `<div class="card"><b>🏋️ Тренировка</b> <span class="m">${exempt?'неделя месячных: усиленная не обязательна':`усиленных на неделе: ${cnt} из 3`}</span>
- <div class="row" style="margin-top:8px">${woBtns(today(),'smin')}</div>
+const wkOn=d=>!!S.workout[d];
+function extras(){const wd=weekDays(),t=today(),goal=S.wgoal,cnt=wd.filter(d=>S.workout[d]==='strong').length,exempt=wd.some(d=>(phaseOf(d)||{}).i===0),cur=S.workout[t],n=wd.filter(wkOn).length;
+ let h=`<div class="card hb"><div class="row"><span class="hico">🏋</span><b class="grow" style="letter-spacing:1px;font-size:14px">ТРЕНИРОВКА</b><span class="tag">${n} на неделе</span></div>`;
+ for(const [k,v] of Object.entries(WK)){const on=cur===k;
+  h+=`<div class="hrow"><div class="grow"><div>${v[0]} ${v[1]}</div><div class="m" style="font-size:13px">${k==='stretch'?'5 XP за минуту':'+'+v[2]+' XP'}${k==='strong'?` · на неделе ${cnt} из ${goal}`:''}</div></div>
+  ${k==='stretch'?`<input type="number" id="smin" value="${S.wmin[t]||10}" min="1" style="width:56px"><span class="m">мин</span>`:''}
+  <button class="sw ${on?'on':''}" data-a="wo" data-k="${k}" data-d="${t}" data-in="smin" aria-label="отметить"><i></i></button></div>`}
+ h+=`<div class="row" style="margin-top:10px"><span class="grow">Усиленных тренировок в неделю</span><button class="mini" data-a="wgoal" data-n="-1">−</button><b>${goal}</b><button class="mini" data-a="wgoal" data-n="1">+</button></div>
  <div class="m" style="margin-top:6px">${wd.map(d=>S.workout[d]?WK[S.workout[d]][0]:'·').join(' ')} <span>Пн–Вс</span></div>
- ${!exempt&&!cur&&cnt<3?'<i>Сегодня подходит усиленная — осталось '+(3-cnt)+' на неделе.</i>':''}</div>`}
+ ${exempt?'<i>Неделя месячных: усиленная не обязательна.</i>':!cur&&cnt<goal&&goal>0?'<i>Сегодня подходит усиленная — осталось '+(goal-cnt)+' на неделе.</i>':''}</div>`;
+ return h}
 const dword=n=>n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней';
 const hdays=h=>new Set([...h.done,...(h.skip||[]),...(h.part||[])]);
 const hstreak=h=>{const a=hdays(h);let n=0,d=a.has(today())?today():addDays(today(),-1);while(a.has(d)){n++;d=addDays(d,-1)}return n};
@@ -50,18 +56,18 @@ function habitsCard(){const t=today(),ok=S.habits.filter(h=>h.done.includes(t)).
  return h+'</div>'}
 const star=(x,y,r,dl)=>`<g transform="translate(${x} ${y}) scale(${r})"><path class="tw" style="animation-delay:${dl}s" d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5Z" fill="#f2b92f"/></g>`;
 const scene=pct=>{
- const K=.2,G=124,done=pct>=1,bx=290;
+ const K=.3,G=150,done=pct>=1,bx=268,B=1.4,bt=`translate(${bx} ${G-58}) scale(${B})`;
  const st=done?'loaf':pct<.15?'walk':pct<.4?'bow':pct<.65?'reach':pct<.9?'pounce':'sit';
- const c=CATS[st],w=c.w*K,h=c.h*K,x=6+Math.min(pct,.97)*262;
- const yarn=(yx)=>`<g transform="translate(${yx} ${G-7})"><circle cx="0" cy="0" r="7" fill="#d97b8a"/><path d="M-6-2c4 3 9 3 12 0M-7 2c5 3 10 3 14 0M-3 6c3-2 6-6 7-10" stroke="#b9566a" fill="none" stroke-width="1.1"/><path d="M7 2c9 3 14 4 20 4" stroke="#d97b8a" fill="none" stroke-width="1.6" stroke-linecap="round"/></g>`;
- const cat=done?`<g transform="translate(${bx+45-19} ${G-37}) scale(.22)"><path d="${c.d}" fill="#17171b" fill-rule="evenodd"/></g>`
+ const c=CATS[st],w=c.w*K,h=c.h*K,x=6+Math.min(pct,.97)*(bx-w-52);
+ const yarn=(yx)=>`<g transform="translate(${yx} ${G-10}) scale(${B})"><circle cx="0" cy="0" r="7" fill="#d97b8a"/><path d="M-6-2c4 3 9 3 12 0M-7 2c5 3 10 3 14 0M-3 6c3-2 6-6 7-10" stroke="#b9566a" fill="none" stroke-width="1.1"/><path d="M7 2c9 3 14 4 20 4" stroke="#d97b8a" fill="none" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ const cat=done?`<g transform="${bt}"><g transform="translate(26 3) scale(.22)"><path d="${c.d}" fill="#17171b" fill-rule="evenodd"/></g></g>`
   :`<g transform="translate(${x} ${G-h})"><g class="${st==='walk'?'catw':''}"><g transform="translate(${w} 0) scale(${-K} ${K})"><path d="${c.d}" fill="#17171b" fill-rule="evenodd"/></g></g></g>`;
- return `<svg viewBox="0 0 400 134" class="scene"><line x1="0" y1="${G}" x2="400" y2="${G}" stroke="#d6d2c6" stroke-width="2" stroke-dasharray="6 8"/>
+ return `<svg viewBox="0 0 400 160" class="scene"><line x1="0" y1="${G}" x2="400" y2="${G}" stroke="#d6d2c6" stroke-width="2" stroke-dasharray="6 8"/>
  <defs><radialGradient id="cu" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fbe3dc"/><stop offset="1" stop-color="#e9b3a8"/></radialGradient><linearGradient id="rm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a877"/><stop offset="1" stop-color="#a97545"/></linearGradient></defs>
- ${star(bx-6,60,1.3,0)}${star(bx+20,46,1,.5)}${star(bx+52,40,1.5,1)}${star(bx+84,52,1,1.5)}${star(bx+98,78,1.2,.8)}${star(bx-14,92,.9,1.2)}${star(bx+70,70,.8,.3)}${star(bx+38,62,.7,1.7)}
- <g transform="translate(${bx} 84)"><ellipse cx="45" cy="42" rx="52" ry="7" fill="#000" opacity=".12"/><ellipse cx="45" cy="24" rx="45" ry="15" fill="#9a6a3f"/><ellipse cx="45" cy="26" rx="38" ry="11" fill="url(#cu)"/><ellipse cx="20" cy="24" rx="12" ry="6" fill="#fff4ec"/></g>
- ${yarn(done?bx-20:x+w+10)}${cat}
- <g transform="translate(${bx} 84)"><path d="M0 25Q3 44 45 44Q87 44 90 25Q84 36 45 36Q6 36 0 25Z" fill="url(#rm)"/><path d="M6 33Q45 44 84 33" stroke="#8a5b34" stroke-width="1" fill="none" stroke-dasharray="3 3"/><path d="M0 25Q10 36 45 36Q80 36 90 25" stroke="#e8c79c" stroke-width="2" fill="none"/></g></svg>`};
+ ${star(bx-6,70,1.6,0)}${star(bx+26,52,1.3,.5)}${star(bx+66,44,1.8,1)}${star(bx+104,60,1.3,1.5)}${star(bx+122,92,1.5,.8)}${star(bx-18,108,1.1,1.2)}${star(bx+90,84,1,.3)}${star(bx+48,72,.9,1.7)}
+ <g transform="${bt}"><ellipse cx="45" cy="42" rx="52" ry="7" fill="#000" opacity=".12"/><ellipse cx="45" cy="24" rx="45" ry="15" fill="#9a6a3f"/><ellipse cx="45" cy="26" rx="38" ry="11" fill="url(#cu)"/><ellipse cx="20" cy="24" rx="12" ry="6" fill="#fff4ec"/></g>
+ ${yarn(done?bx-24:x+w+12)}${cat}
+ <g transform="${bt}"><path d="M0 25Q3 44 45 44Q87 44 90 25Q84 36 45 36Q6 36 0 25Z" fill="url(#rm)"/><path d="M6 33Q45 44 84 33" stroke="#8a5b34" stroke-width="1" fill="none" stroke-dasharray="3 3"/><path d="M0 25Q10 36 45 36Q80 36 90 25" stroke="#e8c79c" stroke-width="2" fill="none"/></g></svg>`};
 const weekCard=()=>{const t=today();let r='';for(let i=0;i<7;i++){const k=addDays(t,i),l=evOf(k);if(!l.length)continue;
   const nm=i===0?'Сегодня':i===1?'Завтра':new Date(k+'T12:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'short'});
   r+=`<div style="margin-top:8px"><b>${nm}</b>${l.map(x=>`<div class="row" style="margin-top:3px"><span class="tag">${x.time||'весь день'}</span><span class="grow">${esc(x.title)}</span><button class="s" data-a="evdel" data-id="${x.id}">✕</button></div>`).join('')}</div>`}
@@ -75,8 +81,8 @@ const PHR=[[/убр|помы|разобр|выбро|порядок|шкаф|п�
 const GEN=['Самое трудное — начать. Дай этому всего 5 минут.','Не обязательно хорошо, достаточно начать. Дальше пойдёт.','Каждая сделанная вещь — это XP и маленькая победа. Вперёд!','Ты уже выбрала, судьба решила — просто делай первый шаг.','Пять минут — и ты в игре. Остановиться всегда успеешь.'];
 const phrase=t=>{const m=PHR.find(x=>x[0].test(t)),l=m&&Math.random()<.8?m[1]:GEN;return l[Math.floor(Math.random()*l.length)]};
 const gasCard=()=>{const g=S.gas,n=poolList().length;
- return `<div class="card"><h2>⚡ Газ!</h2>${g?`<div class="big" style="font-size:22px">${esc(g.title)}</div><p><i>${esc(g.phrase)}</i></p><div class="row"><button class="p" data-a="gasgo">▶ Начать сейчас</button><button data-a="gas">🎲 Другая</button><button class="s" data-a="gasno">✕</button></div>`
-  :`<p class="m">${n?'В списке задач: '+n+'. Нажми — выпадет случайная.':'Сначала впиши список задач (вкладка «План», внизу).'}</p><button class="p" data-a="gas" ${n?'':'disabled'}>ГАЗ!</button>`}</div>`};
+ return `<div class="card"><h2>⚡ Дерзай!</h2>${g?`<div class="big" style="font-size:22px">${esc(g.title)}</div><p><i>${esc(g.phrase)}</i></p><div class="row"><button class="p" data-a="gasgo">▶ Начать сейчас</button><button data-a="gas">🎲 Другая</button><button class="s" data-a="gasno">✕</button></div>`
+  :`<p class="m">${n?'В списке задач: '+n+'. Нажми — выпадет случайная.':'Сначала впиши список задач (вкладка «План», внизу).'}</p><button class="p" data-a="gas" ${n?'':'disabled'}>Дерзай!</button>`}</div>`};
 function home(){
  const p=phase(),c=ci(),tt=S.tasks.filter(t=>t.date===today()),top=tt.filter(t=>!t.done).slice(0,3),dn=doneToday();
  const pct=tt.length?dn/tt.length:0,pet=scene(pct);
@@ -92,12 +98,12 @@ function home(){
 </div>`}
  else if(!S.nocycle)h+=`<div class="card">🌙 Хочешь учитывать цикл? Отметь начало месячных в «Календаре».</div>`;
  h+=`<div class="card desk">${calHead()}${calGrid(1)}${evPanel()}</div>${gasCard()}${weekCard()}`;
- h+=`<div class="card"><h2>01 Старт дня</h2>Энергия${sc('energy')}<div style="height:8px"></div>Настроение${sc('mood')}
+ h+=`<div class="card"><h2>Старт дня</h2>Энергия${sc('energy')}<div style="height:8px"></div>Настроение${sc('mood')}
  <div style="height:8px"></div><input type="text" id="main" placeholder="Одна главная вещь сегодня" value="${esc(c.main||'')}">
  ${c.energy&&c.energy<=2&&p?'<i>Низкая энергия — не повод ругать себя'+(p.gentle?': у тебя '+p.n.toLowerCase()+' фаза.':'.')+'</i>':''}</div>`;
  h+=extras()+habitsCard();
  const rest=S.restDone.includes(today());
- h+=`<div class="card"><h2>02 Сегодня главное</h2>${gentle()?'<i>Щадящий день: достаточно 1–2 дел и отдыха.</i>':''}
+ h+=`<div class="card"><h2>Сегодня главное</h2>${gentle()?'<i>Щадящий день: достаточно 1–2 дел и отдыха.</i>':''}
  ${top.map(taskRow).join('')||'<i>Пока пусто — добавь задачи во вкладке «План».</i>'}
  <div class="task"><span style="flex:1">🌙 15 минут с закрытыми глазами ${rest?'✔':''}</span>${rest?'':'<button class="s p" data-a="startrest">▶ Начать</button>'}</div></div></div>`;
  return h}
@@ -113,7 +119,7 @@ function plan(){
  let h=`<h1>План дня</h1><div class="row"><button data-a="day" data-n="-1">←</button><b class="grow" style="text-align:center">${planDay===today()?'Сегодня':planDay} <i>${planDay}</i></b><button data-a="day" data-n="1">→</button></div>`;
  for(const s of SPHERES){const l=t.filter(x=>x.sphere===s.id);if(!l.length)continue;
   h+=`<div class="card"><b>${s.e} ${s.name}</b> <span class="m">${l.filter(x=>x.done).length} из ${l.length}</span>${l.map(taskRow).join('')}</div>`}
- return h+voiceCard()+addForm(planDay)+`<div class="card"><b>Список задач для «Газ!»</b><div class="m">По одной задаче на строку. Кнопка «Газ!» на главной выберет случайную.</div><textarea id="pool" rows="7" placeholder="Разобрать ящик с документами\nВыбрать подарок для мамы">${esc(S.pool)}</textarea><div class="row" style="margin-top:6px"><span class="grow">Сфера для этих задач</span><select id="gsph">${SPHERES.map(x=>`<option value="${x.id}" ${S.gsph===x.id?'selected':''}>${x.e} ${x.name}</option>`).join('')}</select></div></div>`+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
+ return h+voiceCard()+addForm(planDay)+`<div class="card"><b>Список задач для «Дерзай!»</b><div class="m">По одной задаче на строку. Кнопка «Дерзай!» на главной выберет случайную.</div><textarea id="pool" rows="7" placeholder="Разобрать ящик с документами\nВыбрать подарок для мамы">${esc(S.pool)}</textarea><div class="row" style="margin-top:6px"><span class="grow">Сфера для этих задач</span><select id="gsph">${SPHERES.map(x=>`<option value="${x.id}" ${S.gsph===x.id?'selected':''}>${x.e} ${x.name}</option>`).join('')}</select></div></div>`+`<div class="card"><b>Идеи для задач</b><div class="row" style="margin-top:8px">${TPL.map((t,i)=>`<button class="s" data-a="tpl" data-i="${i}">${sph(t[1]).e} ${t[0]}</button>`).join('')}</div></div>`}
 
 let timerInt;
 function timer(){
@@ -275,6 +281,7 @@ const A={
  vparse:()=>{const t=$('#vtext');if(t)vtext=t.value;vdraft=parse(vtext);render()},
  vdel:e=>{vdraft.splice(+e.i,1);render()},
  vadd:()=>{for(const d of vdraft)S.tasks.push({id:uid(),title:d.title,sphere:d.sphere,min:d.min,date:d.date||planDay,done:false});vdraft=null;vtext='';save();render()},
+ wgoal:e=>{S.wgoal=Math.max(0,Math.min(7,S.wgoal+ +e.n));save();render()},
  gas:()=>{const l=poolList();if(!l.length)return;let t;do t=l[Math.floor(Math.random()*l.length)];while(l.length>1&&S.gas&&t===S.gas.title);S.gas={title:t,phrase:phrase(t)};save();render()},
  gasno:()=>{S.gas=null;save();render()},
  gasgo:()=>{const g=S.gas;if(!g)return;if(S.timer){go('timer');return}const id=uid();S.tasks.push({id,title:g.title,sphere:S.gsph,min:15,date:today(),done:false});const l=poolList(),i=l.indexOf(g.title);if(i>=0){l.splice(i,1);S.pool=l.join('\n')}S.gas=null;S.timer={start:Date.now(),sphere:S.gsph,taskId:id,title:g.title};save();go('timer')},
